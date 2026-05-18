@@ -1,8 +1,10 @@
-import type { FastifyInstance, FastifyPluginCallback, FastifyPluginOptions, FastifyReply } from "fastify";
+import type { FastifyPluginCallback, FastifyPluginOptions, FastifyReply } from "fastify";
+import type { FastifyTypebox } from "@/common/types";
 import countriesList from "@/features/users/countries.json";
+import { GetCountriesResponse } from "@/features/users/schema/countries-schema";
 
 export default function countriesRoute(
-  server: FastifyInstance,
+  server: FastifyTypebox,
   _options: FastifyPluginOptions,
   next: Parameters<FastifyPluginCallback>[2],
 ) {
@@ -13,19 +15,7 @@ export default function countriesRoute(
         tags: ["utils"],
         description: "get list of countries",
         response: {
-          200: {
-            description: "Successful response",
-            type: "array",
-            items: {
-              type: "object",
-              properties: {
-                alpha2: { type: "string" },
-                alpha3: { type: "string" },
-                dialCode: { type: "string" },
-                name: { type: "string" },
-              },
-            },
-          },
+          200: GetCountriesResponse,
         },
       },
     },

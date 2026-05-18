@@ -1,9 +1,20 @@
-import type { FastifyInstance, FastifyPluginCallback, FastifyPluginOptions } from "fastify";
+import type { FastifyPluginCallback, FastifyPluginOptions } from "fastify";
+import type { FastifyTypebox } from "@/common/types";
 import rateLimit from "@/config/rate-limit";
 import AuthController from "@/features/users/controllers/auth-controller";
+import {
+  ForgotPasswordBody,
+  ForgotPasswordResponse,
+  LoginBody,
+  LoginResponse,
+  LogoutResponse,
+  RefreshResponse,
+  ResetPasswordBody,
+  ResetPasswordResponse,
+} from "@/features/users/schema/auth-schema";
 
 export default function authRoutes(
-  server: FastifyInstance,
+  server: FastifyTypebox,
   _options: FastifyPluginOptions,
   next: Parameters<FastifyPluginCallback>[2],
 ) {
@@ -19,29 +30,9 @@ export default function authRoutes(
       schema: {
         tags: ["auth"],
         description: "login user",
-        body: {
-          type: "object",
-          properties: {
-            email: {
-              type: "string",
-              format: "email",
-              allOf: [{ transform: ["trim", "toLowerCase"] }],
-            },
-            password: {
-              type: "string",
-              allOf: [{ transform: ["trim"] }],
-            },
-          },
-          required: ["email", "password"],
-        },
+        body: LoginBody,
         response: {
-          200: {
-            description: "Successful response",
-            type: "object",
-            properties: {
-              accessToken: { type: "string" },
-            },
-          },
+          200: LoginResponse,
         },
       },
     },
@@ -61,13 +52,7 @@ export default function authRoutes(
         tags: ["auth"],
         description: "refresh access token",
         response: {
-          200: {
-            description: "Successful response",
-            type: "object",
-            properties: {
-              accessToken: { type: "string" },
-            },
-          },
+          200: RefreshResponse,
         },
       },
     },
@@ -86,26 +71,9 @@ export default function authRoutes(
       schema: {
         tags: ["auth"],
         description: "initiate forgot password",
-        body: {
-          type: "object",
-          properties: {
-            email: {
-              type: "string",
-              format: "email",
-              allOf: [{ transform: ["trim"] }],
-            },
-            isAdmin: { type: "boolean", default: false },
-          },
-          required: ["email"],
-        },
+        body: ForgotPasswordBody,
         response: {
-          204: {
-            description: "Successful response",
-            type: "object",
-            properties: {
-              success: { type: "boolean" },
-            },
-          },
+          204: ForgotPasswordResponse,
         },
       },
     },
@@ -125,28 +93,9 @@ export default function authRoutes(
       schema: {
         tags: ["auth"],
         description: "finalize forgot password",
-        body: {
-          type: "object",
-          properties: {
-            password: {
-              type: "string",
-              allOf: [{ transform: ["trim"] }],
-            },
-            token: {
-              type: "string",
-              allOf: [{ transform: ["trim"] }],
-            },
-          },
-          required: ["password", "token"],
-        },
+        body: ResetPasswordBody,
         response: {
-          204: {
-            description: "Successful response",
-            type: "object",
-            properties: {
-              success: { type: "boolean" },
-            },
-          },
+          204: ResetPasswordResponse,
         },
       },
     },
@@ -166,13 +115,7 @@ export default function authRoutes(
         tags: ["auth"],
         description: "logout user",
         response: {
-          200: {
-            description: "Successful response",
-            type: "object",
-            properties: {
-              success: { type: "boolean" },
-            },
-          },
+          200: LogoutResponse,
         },
       },
     },

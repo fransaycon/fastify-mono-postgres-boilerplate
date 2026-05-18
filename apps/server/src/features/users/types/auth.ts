@@ -1,31 +1,19 @@
 import type { FastifyRequest } from "fastify";
-
-export type UserCredentials = {
-  email: string;
-  password: string;
-};
+import type { Static } from "typebox";
+import type { ChangeSelfPasswordBody, ForgotPasswordBody, LoginBody, ResetPasswordBody } from "../schema/auth-schema";
 
 export type UserLoginRequest = FastifyRequest<{
-  Body: UserCredentials;
+  Body: Static<typeof LoginBody>;
 }>;
 
 export type UserForgotPasswordRequest = FastifyRequest<{
-  Body: {
-    email: string;
-    isAdmin: boolean;
-  };
+  Body: Static<typeof ForgotPasswordBody>;
 }>;
 
 export type UserResetPasswordRequest = FastifyRequest<{
-  Body: {
-    password: string;
-    token: string;
-  };
+  Body: Static<typeof ResetPasswordBody>;
 }>;
 
 export type ChangeSelfPasswordRequest = FastifyRequest<{
-  Body: {
-    oldPassword: string;
-    newPassword: string;
-  };
+  Body: Static<typeof ChangeSelfPasswordBody>;
 }>;
