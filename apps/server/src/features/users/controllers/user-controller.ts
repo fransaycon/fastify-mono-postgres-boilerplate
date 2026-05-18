@@ -72,27 +72,8 @@ async function getUser(request: GetUserRequest, reply: FastifyReply) {
 }
 
 async function getPaginatedUsers(request: GetPaginatedUsersRequest, reply: FastifyReply) {
-  const filters = {
-    searchString: request.query.searchString,
-    role: request.query.role,
-    fromDateUnixTimestamp: request.query.fromDateUnixTimestamp,
-    toDateUnixTimestamp: request.query.toDateUnixTimestamp,
-    isLive: request.query.isLive,
-    isDeleted: request.query.isDeleted,
-  };
-
-  const users = await UserModel.getPaginatedUsers(
-    request.server.knex,
-    {
-      pageNumber: request.query.pageNumber,
-      pageSize: request.query.pageSize,
-      sortBy: request.query.sortBy,
-      sortOrder: request.query.sortOrder,
-    },
-    filters,
-  );
-
-  const total = await UserModel.getPaginatedUsersTotal(request.server.knex, filters);
+  const users = await UserModel.getPaginatedUsers(request.server.knex, request.query);
+  const total = await UserModel.getPaginatedUsersTotal(request.server.knex, request.query);
 
   return reply.send(
     PaginationService.generatePaginatedResult(users, total, request.query.pageSize, request.query.pageNumber),
@@ -106,7 +87,10 @@ async function deleteUser(request: DeleteUserRequest, reply: FastifyReply) {
     throw new UserNotFound();
   }
 
-  await UserModel.updateById(request.server.knex, request.params.id, { isLive: false, deletedAt: new Date() });
+  await UserModel.updateById(request.server.knex, request.params.id, {
+    isLive: false,
+    deletedAt: new Date(),
+  });
 
   return reply.status(204).send({
     success: true,

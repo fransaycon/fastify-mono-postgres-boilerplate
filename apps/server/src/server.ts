@@ -1,5 +1,6 @@
 import path from "node:path";
 import fastifyAutoload from "@fastify/autoload";
+import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import ajvKeywords from "ajv-keywords";
 import Fastify from "fastify";
 import countries from "@/features/users/countries.json";
@@ -33,7 +34,7 @@ async function createServer() {
         });
       },
     },
-  });
+  }).withTypeProvider<TypeBoxTypeProvider>();
 
   server.register(fastifyAutoload, {
     dir: path.join(__dirname, "plugins"),

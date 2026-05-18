@@ -1,7 +1,7 @@
 import type { Knex } from "knex";
-import type { PaginationQuery } from "@/services/pagination/types";
+import type { Static } from "typebox";
+import type { GetUsersQuery } from "../schema/user-schema";
 import type { User } from "../types/models";
-import { type GetPaginatedUserFilters, GetPaginatedUsersSortBy } from "../types/users";
 
 async function create(
   knex: Knex,
@@ -36,7 +36,7 @@ async function updateById(
   return user[0];
 }
 
-async function _modifyPaginationFilters(qb: Knex.QueryBuilder, filters: GetPaginatedUserFilters) {
+async function _modifyPaginationFilters(qb: Knex.QueryBuilder, filters: Static<typeof GetUsersQuery>) {
   if (filters.searchString) {
     qb.where((subQb) => {
       subQb
@@ -72,31 +72,27 @@ async function _modifyPaginationFilters(qb: Knex.QueryBuilder, filters: GetPagin
   }
 }
 
-async function getPaginatedUsers(
-  knex: Knex,
-  params: PaginationQuery<GetPaginatedUsersSortBy>,
-  filters: GetPaginatedUserFilters,
-): Promise<User[]> {
+async function getPaginatedUsers(knex: Knex, filters: Static<typeof GetUsersQuery>): Promise<User[]> {
   const users = await knex("users as u")
     .select("*")
     .modify((qb) => {
       _modifyPaginationFilters(qb, filters);
 
-      if (params.sortBy === GetPaginatedUsersSortBy.FIRST_NAME) {
-        qb.orderBy("u.firstName", params.sortOrder);
+      if (filters.sortBy === "firstName") {
+        qb.orderBy("u.firstName", filters.sortOrder);
       }
 
-      if (params.sortBy === GetPaginatedUsersSortBy.ROLE) {
-        qb.orderBy("u.role", params.sortOrder);
+      if (filters.sortBy === "role") {
+        qb.orderBy("u.role", filters.sortOrder);
       }
 
-      qb.limit(params.pageSize).offset((params.pageNumber - 1) * params.pageSize);
+      qb.limit(filters.pageSize).offset((filters.pageNumber - 1) * filters.pageSize);
     });
 
   return users;
 }
 
-async function getPaginatedUsersTotal(knex: Knex, filters: GetPaginatedUserFilters): Promise<number> {
+async function getPaginatedUsersTotal(knex: Knex, filters: Static<typeof GetUsersQuery>): Promise<number> {
   const query = await knex("users as u")
     .count()
     .modify((qb) => {

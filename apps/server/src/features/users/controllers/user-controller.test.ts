@@ -13,7 +13,6 @@ import type {
   GetUserRequest,
   UpdateUserPasswordRequest,
 } from "../types/users";
-import { GetPaginatedUsersSortBy } from "../types/users";
 import UserController from "./user-controller";
 
 seed("user-controller-test");
@@ -242,7 +241,7 @@ describe("UserController", () => {
       const query = {
         pageSize: 10,
         pageNumber: 1,
-        sortBy: rand(Object.values(GetPaginatedUsersSortBy)),
+        sortBy: rand(Object.values(["firstName", "role"])),
         sortOrder: rand(["asc", "desc"]),
         searchString: randWord(),
         role: randWord(),

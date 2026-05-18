@@ -1,13 +1,22 @@
-import type { FastifyInstance, FastifyPluginCallback, FastifyPluginOptions } from "fastify";
+import type { FastifyPluginCallback, FastifyPluginOptions } from "fastify";
 import permissions from "@/common/permissions";
+import type { FastifyTypebox } from "@/common/types";
 import UserController from "@/features/users/controllers/user-controller";
-import userSchema from "@/features/users/schema/user-schema";
-import { UserRole } from "@/features/users/types/models";
-import { GetPaginatedUsersSortBy } from "@/features/users/types/users";
-import PaginationService from "@/services/pagination/pagination-service";
+import {
+  CreateUserBody,
+  DeleteUserParams,
+  EditUserBody,
+  EditUserParams,
+  GetUserParams,
+  GetUserResponse,
+  GetUsersQuery,
+  GetUsersResponse,
+  UpdateUserPasswordBody,
+  UpdateUserPasswordParams,
+} from "@/features/users/schema/user-schema";
 
 export default function adminUserRoutes(
-  server: FastifyInstance,
+  server: FastifyTypebox,
   _options: FastifyPluginOptions,
   next: Parameters<FastifyPluginCallback>[2],
 ) {
@@ -18,17 +27,7 @@ export default function adminUserRoutes(
       schema: {
         tags: ["users"],
         description: "create users",
-        body: {
-          type: "object",
-          properties: {
-            email: { type: "string", format: "email" },
-            password: { type: "string" },
-            role: { type: "string" },
-            firstName: { type: "string" },
-            lastName: { type: "string" },
-          },
-          required: ["email", "password", "firstName", "lastName"],
-        },
+        body: CreateUserBody,
         response: {
           201: {
             description: "Successful response",
@@ -40,7 +39,7 @@ export default function adminUserRoutes(
         },
       },
     },
-    UserController.createUser as never,
+    UserController.createUser,
   );
 
   server.get(
@@ -50,30 +49,13 @@ export default function adminUserRoutes(
       schema: {
         tags: ["users"],
         description: "get paginated users",
-        querystring: {
-          type: "object",
-          properties: PaginationService.createPaginationQueryProperties(
-            {
-              searchString: { type: "string" },
-              role: { type: "string", enum: Object.values(UserRole) },
-              fromDateUnixTimestamp: { type: "number" },
-              toDateUnixTimestamp: { type: "number" },
-              isLive: { type: "boolean" },
-              isDeleted: { type: "boolean" },
-            },
-            Object.values(GetPaginatedUsersSortBy),
-          ),
-        },
+        querystring: GetUsersQuery,
         response: {
-          200: {
-            description: "Successful response",
-            type: "object",
-            properties: PaginationService.createPaginationResponseProperties(userSchema),
-          },
+          200: GetUsersResponse,
         },
       },
     },
-    UserController.getPaginatedUsers as never,
+    UserController.getPaginatedUsers,
   );
 
   server.get(
@@ -83,22 +65,13 @@ export default function adminUserRoutes(
       schema: {
         tags: ["users"],
         description: "get user by id",
-        params: {
-          type: "object",
-          properties: {
-            id: { type: "string" },
-          },
-        },
+        params: GetUserParams,
         response: {
-          200: {
-            description: "Successful response",
-            type: "object",
-            properties: userSchema,
-          },
+          200: GetUserResponse,
         },
       },
     },
-    UserController.getUser as never,
+    UserController.getUser,
   );
 
   server.put(
@@ -108,25 +81,10 @@ export default function adminUserRoutes(
       schema: {
         tags: ["users"],
         description: "update users",
-        params: {
-          type: "object",
-          properties: {
-            id: { type: "string" },
-          },
-        },
-        body: {
-          type: "object",
-          properties: {
-            email: { type: "string", format: "email" },
-            role: { type: "string" },
-            firstName: { type: "string" },
-            lastName: { type: "string" },
-            isLive: { type: "boolean" },
-          },
-          required: ["email", "firstName", "lastName", "isLive"],
-        },
+        params: EditUserParams,
+        body: EditUserBody,
         response: {
-          200: {
+          201: {
             description: "Successful response",
             type: "object",
             properties: {
@@ -136,7 +94,7 @@ export default function adminUserRoutes(
         },
       },
     },
-    UserController.updateUser as never,
+    UserController.updateUser,
   );
 
   server.delete(
@@ -146,12 +104,7 @@ export default function adminUserRoutes(
       schema: {
         tags: ["users"],
         description: "delete users",
-        params: {
-          type: "object",
-          properties: {
-            id: { type: "string" },
-          },
-        },
+        params: DeleteUserParams,
         response: {
           204: {
             description: "Successful response",
@@ -163,7 +116,7 @@ export default function adminUserRoutes(
         },
       },
     },
-    UserController.deleteUser as never,
+    UserController.deleteUser,
   );
 
   server.patch(
@@ -173,20 +126,8 @@ export default function adminUserRoutes(
       schema: {
         tags: ["users"],
         description: "update user password",
-        params: {
-          type: "object",
-          properties: {
-            id: { type: "string" },
-          },
-          required: ["id"],
-        },
-        body: {
-          type: "object",
-          properties: {
-            password: { type: "string" },
-          },
-          required: ["password"],
-        },
+        params: UpdateUserPasswordParams,
+        body: UpdateUserPasswordBody,
         response: {
           200: {
             description: "Successful response",
@@ -198,7 +139,7 @@ export default function adminUserRoutes(
         },
       },
     },
-    UserController.updateUserPassword as never,
+    UserController.updateUserPassword,
   );
 
   next();

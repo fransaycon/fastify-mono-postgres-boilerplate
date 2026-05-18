@@ -1,45 +1,38 @@
 import type { FastifyRequest } from "fastify";
 import type { Static } from "typebox";
-import type { PaginationQuery } from "@/services/pagination/types";
-import type { CreateUserBody } from "../schema/user-schema";
-import type { User } from "./models";
+import type {
+  CreateUserBody,
+  DeleteUserParams,
+  EditUserBody,
+  EditUserParams,
+  GetUserParams,
+  GetUsersQuery,
+  UpdateUserPasswordBody,
+  UpdateUserPasswordParams,
+} from "../schema/user-schema";
 
 export type CreateUserRequest = FastifyRequest<{
   Body: Static<typeof CreateUserBody>;
 }>;
 
 export type EditUserRequest = FastifyRequest<{
-  Params: { id: User["id"] };
-  Body: Pick<User, "email" | "password" | "firstName" | "lastName" | "role">;
+  Params: Static<typeof EditUserParams>;
+  Body: Static<typeof EditUserBody>;
 }>;
 
 export type GetUserRequest = FastifyRequest<{
-  Params: { id: User["id"] };
+  Params: Static<typeof GetUserParams>;
 }>;
 
-export type GetPaginatedUserFilters = {
-  searchString?: string;
-  role?: User["role"];
-  isLive?: boolean;
-  isDeleted?: boolean;
-  fromDateUnixTimestamp?: number;
-  toDateUnixTimestamp?: number;
-};
-
-export enum GetPaginatedUsersSortBy {
-  FIRST_NAME = "firstName",
-  ROLE = "role",
-}
-
 export type GetPaginatedUsersRequest = FastifyRequest<{
-  Querystring: PaginationQuery<GetPaginatedUsersSortBy> & GetPaginatedUserFilters;
+  Querystring: Static<typeof GetUsersQuery>;
 }>;
 
 export type DeleteUserRequest = FastifyRequest<{
-  Params: { id: User["id"] };
+  Params: Static<typeof DeleteUserParams>;
 }>;
 
 export type UpdateUserPasswordRequest = FastifyRequest<{
-  Params: { id: User["id"] };
-  Body: { password: string };
+  Params: Static<typeof UpdateUserPasswordParams>;
+  Body: Static<typeof UpdateUserPasswordBody>;
 }>;

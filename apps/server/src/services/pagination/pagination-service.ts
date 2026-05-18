@@ -1,5 +1,14 @@
+import Type, { type TObject, type TProperties, type TSchema } from "typebox";
 import { PaginationTotalExceededError } from "./pagination-error";
 import type { PaginatedResult } from "./types";
+
+const SortOrderSchema = Type.Union([Type.Literal("asc"), Type.Literal("desc")]);
+
+export const BasePaginationQuerySchema = Type.Object({
+  pageSize: Type.Number({ default: 20, minimum: 1, maximum: 100 }),
+  pageNumber: Type.Number({ default: 1, minimum: 1 }),
+  sortOrder: Type.Optional(SortOrderSchema),
+});
 
 function generatePaginatedResult<T>(
   data: T[],
@@ -22,56 +31,33 @@ function generatePaginatedResult<T>(
   };
 }
 
-function createPaginationResponseProperties(dataProperties: Record<string, unknown>) {
-  return {
-    data: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: dataProperties,
-      },
-    },
-    total: {
-      type: "number",
-    },
-    pageSize: {
-      type: "number",
-    },
-    pageNumber: {
-      type: "number",
-    },
-    totalPages: {
-      type: "number",
-    },
-  };
+function createPaginationResponse<T extends TSchema>(itemSchema: T) {
+  return Type.Object({
+    data: Type.Array(itemSchema),
+    total: Type.Number(),
+    pageSize: Type.Number(),
+    pageNumber: Type.Number(),
+    totalPages: Type.Number(),
+  });
 }
 
-function createPaginationQueryProperties(dataProperties: Record<string, unknown> = {}, sortByValues: string[] = []) {
-  return {
-    ...dataProperties,
-    sortBy: {
-      type: "string",
-      ...(sortByValues.length > 0 ? { enum: sortByValues } : {}),
-    },
-    pageSize: {
-      type: "number",
-      default: 20,
-    },
-    pageNumber: {
-      type: "number",
-      default: 1,
-    },
-    sortOrder: {
-      type: "string",
-      enum: ["asc", "desc"],
-      default: "asc",
-    },
-  };
+export function createPaginationQuery<TFilters extends TProperties, TSortBy extends TSchema>(
+  filters: TObject<TFilters>,
+  sortBySchema: TSortBy,
+) {
+  const baseSchema = Type.Object({
+    pageSize: Type.Number({ default: 20, minimum: 1, maximum: 100 }),
+    pageNumber: Type.Number({ default: 1, minimum: 1 }),
+    sortBy: Type.Optional(sortBySchema),
+    sortOrder: Type.Union([Type.Literal("asc"), Type.Literal("desc")], { default: "asc" }),
+  });
+
+  return Type.Intersect([filters, baseSchema]);
 }
 
 const PaginationService = {
-  createPaginationQueryProperties,
-  createPaginationResponseProperties,
+  createPaginationQuery,
+  createPaginationResponse,
   generatePaginatedResult,
 };
 

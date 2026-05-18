@@ -1,9 +1,24 @@
 import type { JWT } from "@fastify/jwt";
-import type { FastifyReply } from "fastify";
+import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
+import type {
+  FastifyBaseLogger,
+  FastifyInstance,
+  RawReplyDefaultExpression,
+  RawRequestDefaultExpression,
+  RawServerDefault,
+} from "fastify";
 import type Redis from "ioredis";
 import type { Knex } from "knex";
 import type { User } from "../features/users/types/models";
 import type permissions from "./permissions";
+
+export type FastifyTypebox = FastifyInstance<
+  RawServerDefault,
+  RawRequestDefaultExpression<RawServerDefault>,
+  RawReplyDefaultExpression<RawServerDefault>,
+  FastifyBaseLogger,
+  TypeBoxTypeProvider
+>;
 
 declare namespace NodeJS {
   interface ProcessEnv {

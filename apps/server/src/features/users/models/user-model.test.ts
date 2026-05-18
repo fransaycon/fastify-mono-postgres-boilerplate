@@ -3,7 +3,6 @@ import type { Knex } from "knex";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { UUID } from "@/common/types";
 import { type User, UserRole } from "../types/models";
-import { GetPaginatedUsersSortBy } from "../types/users";
 import UserModel from "./user-model";
 
 seed("user-model-test");
@@ -155,19 +154,19 @@ describe("UserModel", () => {
       const queryParams = {
         pageSize: 10,
         pageNumber: 1,
-        sortBy: GetPaginatedUsersSortBy.FIRST_NAME,
+        sortBy: "firstName" as const,
         sortOrder: "asc" as const,
       };
       const filters = {
         searchString: "",
-        role: undefined,
         isLive: true,
         isDeleted: false,
-        fromDateUnixTimestamp: undefined,
-        toDateUnixTimestamp: undefined,
       };
 
-      const users = await UserModel.getPaginatedUsers(knex, queryParams, filters);
+      const users = await UserModel.getPaginatedUsers(knex, {
+        ...queryParams,
+        ...filters,
+      });
 
       expect(users).toHaveLength(2);
 
@@ -184,22 +183,16 @@ describe("UserModel", () => {
       const alice = await _createUser({ role: UserRole.USER, firstName: "Alice", fullName: "Alice Test" });
       await _createUser({ role: UserRole.ADMIN, firstName: "Bob", fullName: "Bob Test" });
 
-      const queryParams = {
+      const users = await UserModel.getPaginatedUsers(knex, {
         pageSize: 10,
         pageNumber: 1,
-        sortBy: GetPaginatedUsersSortBy.FIRST_NAME,
-        sortOrder: "asc" as const,
-      };
-      const filters = {
+        sortBy: "firstName",
+        sortOrder: "asc",
         searchString: "",
-        role: UserRole.USER,
+        role: "user",
         isLive: true,
         isDeleted: false,
-        fromDateUnixTimestamp: undefined,
-        toDateUnixTimestamp: undefined,
-      };
-
-      const users = await UserModel.getPaginatedUsers(knex, queryParams, filters);
+      });
 
       expect(users).toHaveLength(1);
       expect(users[0]?.id).toBe(alice.id);
@@ -209,22 +202,16 @@ describe("UserModel", () => {
       const alice = await _createUser({ firstName: "Alice", fullName: "Alice Test" });
       await _createUser({ firstName: "Bob", fullName: "Bob Test" });
 
-      const queryParams = {
+      const users = await UserModel.getPaginatedUsers(knex, {
         pageSize: 10,
         pageNumber: 1,
-        sortBy: GetPaginatedUsersSortBy.FIRST_NAME,
-        sortOrder: "asc" as const,
-      };
-      const filters = {
+        sortBy: "firstName",
+        sortOrder: "asc",
         searchString: "Alice",
         role: undefined,
         isLive: true,
         isDeleted: false,
-        fromDateUnixTimestamp: undefined,
-        toDateUnixTimestamp: undefined,
-      };
-
-      const users = await UserModel.getPaginatedUsers(knex, queryParams, filters);
+      });
 
       expect(users).toHaveLength(1);
       expect(users[0]?.id).toBe(alice.id);
@@ -234,22 +221,15 @@ describe("UserModel", () => {
       const alice = await _createUser({ lastName: "Wonderland", firstName: "Test", fullName: "Test Wonderland" });
       await _createUser({ lastName: "Smith", firstName: "Bob", fullName: "Bob Smith" });
 
-      const queryParams = {
+      const users = await UserModel.getPaginatedUsers(knex, {
         pageSize: 10,
         pageNumber: 1,
-        sortBy: GetPaginatedUsersSortBy.FIRST_NAME,
-        sortOrder: "asc" as const,
-      };
-      const filters = {
+        sortBy: "firstName",
+        sortOrder: "asc",
         searchString: "Wonderland",
-        role: undefined,
         isLive: true,
         isDeleted: false,
-        fromDateUnixTimestamp: undefined,
-        toDateUnixTimestamp: undefined,
-      };
-
-      const users = await UserModel.getPaginatedUsers(knex, queryParams, filters);
+      });
 
       expect(users).toHaveLength(1);
       expect(users[0]?.id).toBe(alice.id);
@@ -259,22 +239,15 @@ describe("UserModel", () => {
       const alice = await _createUser({ email: "alice@example.com", firstName: "Alice", fullName: "Alice Example" });
       await _createUser({ email: "bob@example.com", firstName: "Bob", fullName: "Bob Example" });
 
-      const queryParams = {
+      const users = await UserModel.getPaginatedUsers(knex, {
         pageSize: 10,
         pageNumber: 1,
-        sortBy: GetPaginatedUsersSortBy.FIRST_NAME,
-        sortOrder: "asc" as const,
-      };
-      const filters = {
+        sortBy: "firstName",
+        sortOrder: "asc",
         searchString: "alice@example.com",
-        role: undefined,
         isLive: true,
         isDeleted: false,
-        fromDateUnixTimestamp: undefined,
-        toDateUnixTimestamp: undefined,
-      };
-
-      const users = await UserModel.getPaginatedUsers(knex, queryParams, filters);
+      });
 
       expect(users).toHaveLength(1);
       expect(users[0]?.id).toBe(alice.id);
@@ -284,22 +257,15 @@ describe("UserModel", () => {
       const alice = await _createUser({ fullName: "Alice Wonderland", firstName: "Alice", lastName: "Wonderland" });
       await _createUser({ fullName: "Bob Builder", firstName: "Bob", lastName: "Builder" });
 
-      const queryParams = {
+      const users = await UserModel.getPaginatedUsers(knex, {
         pageSize: 10,
         pageNumber: 1,
-        sortBy: GetPaginatedUsersSortBy.FIRST_NAME,
-        sortOrder: "asc" as const,
-      };
-      const filters = {
+        sortBy: "firstName",
+        sortOrder: "asc",
         searchString: "Wonderland",
-        role: undefined,
         isLive: true,
         isDeleted: false,
-        fromDateUnixTimestamp: undefined,
-        toDateUnixTimestamp: undefined,
-      };
-
-      const users = await UserModel.getPaginatedUsers(knex, queryParams, filters);
+      });
 
       expect(users).toHaveLength(1);
       expect(users[0]?.id).toBe(alice.id);
@@ -309,22 +275,14 @@ describe("UserModel", () => {
       const active = await _createUser({ isLive: true, firstName: "Alice", fullName: "Alice Test" });
       await _createUser({ isLive: false, firstName: "Bob", fullName: "Bob Test" });
 
-      const queryParams = {
+      const users = await UserModel.getPaginatedUsers(knex, {
         pageSize: 10,
         pageNumber: 1,
-        sortBy: GetPaginatedUsersSortBy.FIRST_NAME,
-        sortOrder: "asc" as const,
-      };
-      const filters = {
-        searchString: "",
-        role: undefined,
+        sortBy: "firstName",
+        sortOrder: "asc",
         isLive: true,
         isDeleted: false,
-        fromDateUnixTimestamp: undefined,
-        toDateUnixTimestamp: undefined,
-      };
-
-      const users = await UserModel.getPaginatedUsers(knex, queryParams, filters);
+      });
 
       expect(users).toHaveLength(1);
       expect(users[0]?.id).toBe(active.id);
@@ -337,16 +295,15 @@ describe("UserModel", () => {
       await _createUser({ role: UserRole.USER, firstName: "Aaron", fullName: "Aaron Test" });
       await _createUser({ role: UserRole.ADMIN, firstName: "Bob", fullName: "Bob Test" });
 
-      const filters = {
-        searchString: "",
+      const total = await UserModel.getPaginatedUsersTotal(knex, {
+        pageSize: 20,
+        pageNumber: 1,
+        sortBy: "firstName",
+        sortOrder: "asc",
         role: UserRole.USER,
         isLive: true,
         isDeleted: false,
-        fromDateUnixTimestamp: undefined,
-        toDateUnixTimestamp: undefined,
-      };
-
-      const total = await UserModel.getPaginatedUsersTotal(knex, filters);
+      });
 
       expect(total).toBe(2);
     });
@@ -356,16 +313,15 @@ describe("UserModel", () => {
       await _createUser({ role: UserRole.USER, firstName: "Aaron", fullName: "Aaron Test" });
       await _createUser({ role: UserRole.ADMIN, firstName: "Bob", fullName: "Bob Test" });
 
-      const filters = {
-        searchString: "",
+      const total = await UserModel.getPaginatedUsersTotal(knex, {
+        pageSize: 20,
+        pageNumber: 1,
+        sortBy: "firstName",
+        sortOrder: "asc",
         role: UserRole.USER,
         isLive: true,
         isDeleted: false,
-        fromDateUnixTimestamp: undefined,
-        toDateUnixTimestamp: undefined,
-      };
-
-      const total = await UserModel.getPaginatedUsersTotal(knex, filters);
+      });
 
       expect(total).toBe(2);
     });
@@ -374,16 +330,15 @@ describe("UserModel", () => {
       await _createUser({ firstName: "Alice", fullName: "Alice Test" });
       await _createUser({ firstName: "Bob", fullName: "Bob Test" });
 
-      const filters = {
+      const total = await UserModel.getPaginatedUsersTotal(knex, {
+        pageSize: 20,
+        pageNumber: 1,
+        sortBy: "firstName",
+        sortOrder: "asc",
         searchString: "Alice",
-        role: undefined,
         isLive: true,
         isDeleted: false,
-        fromDateUnixTimestamp: undefined,
-        toDateUnixTimestamp: undefined,
-      };
-
-      const total = await UserModel.getPaginatedUsersTotal(knex, filters);
+      });
 
       expect(total).toBe(1);
     });
@@ -392,16 +347,15 @@ describe("UserModel", () => {
       await _createUser({ lastName: "Wonderland", firstName: "Test", fullName: "Test Wonderland" });
       await _createUser({ lastName: "Smith", firstName: "Bob", fullName: "Bob Smith" });
 
-      const filters = {
+      const total = await UserModel.getPaginatedUsersTotal(knex, {
+        pageSize: 20,
+        pageNumber: 1,
+        sortBy: "firstName",
+        sortOrder: "asc",
         searchString: "Wonderland",
-        role: undefined,
         isLive: true,
         isDeleted: false,
-        fromDateUnixTimestamp: undefined,
-        toDateUnixTimestamp: undefined,
-      };
-
-      const total = await UserModel.getPaginatedUsersTotal(knex, filters);
+      });
 
       expect(total).toBe(1);
     });
@@ -410,16 +364,15 @@ describe("UserModel", () => {
       await _createUser({ email: "alice@example.com", firstName: "Alice", fullName: "Alice Example" });
       await _createUser({ email: "bob@example.com", firstName: "Bob", fullName: "Bob Example" });
 
-      const filters = {
+      const total = await UserModel.getPaginatedUsersTotal(knex, {
+        pageSize: 20,
+        pageNumber: 1,
+        sortBy: "firstName",
+        sortOrder: "asc",
         searchString: "alice@example.com",
-        role: undefined,
         isLive: true,
         isDeleted: false,
-        fromDateUnixTimestamp: undefined,
-        toDateUnixTimestamp: undefined,
-      };
-
-      const total = await UserModel.getPaginatedUsersTotal(knex, filters);
+      });
 
       expect(total).toBe(1);
     });
@@ -428,16 +381,15 @@ describe("UserModel", () => {
       await _createUser({ fullName: "Alice Wonderland", firstName: "Alice", lastName: "Wonderland" });
       await _createUser({ fullName: "Bob Builder", firstName: "Bob", lastName: "Builder" });
 
-      const filters = {
+      const total = await UserModel.getPaginatedUsersTotal(knex, {
+        pageSize: 20,
+        pageNumber: 1,
+        sortBy: "firstName",
+        sortOrder: "asc",
         searchString: "Wonderland",
-        role: undefined,
         isLive: true,
         isDeleted: false,
-        fromDateUnixTimestamp: undefined,
-        toDateUnixTimestamp: undefined,
-      };
-
-      const total = await UserModel.getPaginatedUsersTotal(knex, filters);
+      });
 
       expect(total).toBe(1);
     });
@@ -446,16 +398,14 @@ describe("UserModel", () => {
       await _createUser({ isLive: true, firstName: "Alice", fullName: "Alice Test" });
       await _createUser({ isLive: false, firstName: "Bob", fullName: "Bob Test" });
 
-      const filters = {
-        searchString: "",
-        role: undefined,
+      const total = await UserModel.getPaginatedUsersTotal(knex, {
+        pageSize: 20,
+        pageNumber: 1,
+        sortBy: "firstName",
+        sortOrder: "asc",
         isLive: true,
         isDeleted: false,
-        fromDateUnixTimestamp: undefined,
-        toDateUnixTimestamp: undefined,
-      };
-
-      const total = await UserModel.getPaginatedUsersTotal(knex, filters);
+      });
 
       expect(total).toBe(1);
     });
