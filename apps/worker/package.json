@@ -1,0 +1,30 @@
+{
+  "name": "worker",
+  "description": "worker for Xero integration",
+  "version": "3.0.0",
+  "scripts": {
+    "dev": "tsx watch src/worker.ts",
+    "build": "rm -rf dist && tsc",
+    "start": "node dist/worker.js",
+    "check:types": "tsc --noEmit",
+    "ci": "eslint . && tsc --noEmit"
+  },
+  "dependencies": {
+    "@sendgrid/helpers": "8.0.0",
+    "@sendgrid/mail": "8.1.6",
+    "@sentry/node": "10.53.1",
+    "axios": "1.16.1",
+    "date-fns": "4.1.0",
+    "ioredis": "5.10.1",
+    "jwt-decode": "4.0.0",
+    "knex": "3.2.10",
+    "pg": "8.20.0",
+    "xero-node": "17.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "25.8.0",
+    "tsc-watch": "7.2.0",
+    "tsx": "4.22.1",
+    "typescript": "6.0.3"
+  }
+}

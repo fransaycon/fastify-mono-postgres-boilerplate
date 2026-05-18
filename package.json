@@ -1,0 +1,62 @@
+{
+  "name": "fastify-mono-postgres-boilerplate",
+  "version": "1.4.0",
+  "description": "a mono repo for the fastify backend apps",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "prepare": "husky",
+    "lint": "lint-staged",
+    "commit": "cz",
+    "ci": "biome check && sh ./scripts/bash/tsc-check.sh",
+    "release:patch": "standard-version --no-verify --release-as patch",
+    "release:minor": "standard-version --no-verify --release-as minor",
+    "release:major": "standard-version --no-verify --release-as major"
+  },
+  "keywords": [
+    "fastify",
+    "esbuild",
+    "postgres",
+    "typescript"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@biomejs/biome": "2.4.15",
+    "@commitlint/cli": "21.0.1",
+    "@commitlint/config-conventional": "21.0.1",
+    "@commitlint/cz-commitlint": "21.0.1",
+    "@types/bcrypt": "6.0.0",
+    "@types/cors": "2.8.19",
+    "@types/node": "25.8.0",
+    "commitizen": "4.3.1",
+    "esbuild": "0.28.0",
+    "globals": "17.6.0",
+    "husky": "9.1.7",
+    "inquirer": "13.4.3",
+    "lint-staged": "17.0.5",
+    "nodemon": "3.1.14",
+    "standard-version": "9.5.0",
+    "tiny-glob": "0.2.9",
+    "tsc-files": "1.1.4",
+    "typescript": "6.0.3"
+  },
+  "pnpm": {
+    "ignoredBuiltDependencies": [
+      "bcrypt",
+      "esbuild"
+    ],
+    "onlyBuiltDependencies": [
+      "bcrypt"
+    ]
+  },
+  "lint-staged": {
+    "apps/server/**/*.{js,ts}": [
+      "biome check --write",
+      "sh ./scripts/bash/tsc-check.sh server"
+    ],
+    "apps/worker/**/*.{js,ts}": [
+      "biome check --write",
+      "sh ./scripts/bash/tsc-check.sh worker"
+    ]
+  }
+}

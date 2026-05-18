@@ -1,0 +1,52 @@
+name: Pull Request Actions
+
+on:
+  push:
+    paths:
+      - 'apps/server/**'
+    branches: [ staging, main ]
+  pull_request:
+    paths:
+      - 'apps/server/**'
+    branches: [ staging, main ]
+
+jobs:
+  static-analysis:
+    name: Static Analysis
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.4-alpine
+        env:
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: test_database
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      TEST_DATABASE_URL: postgres://admin:password@localhost:5432/test_database
+      COOKIE_SECRET_KEY: test_cookie_secret_key_for_ci
+      CORS_ORIGIN: http://localhost:3000
+      JWT_SECRET_KEY: test_jwt_secret_key_for_ci
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set Node.js 22
+        uses: actions/setup-node@v3
+        with:
+          node-version: 22
+      - name: Install pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 8
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Static Analysis
+        run: pnpm run ci
+      - name: Run Unit Tests
+        working-directory: ./apps/server
+        run: pnpm run test:unit
