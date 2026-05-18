@@ -1,4 +1,4 @@
-import { randWord, seed } from "@ngneat/falso";
+import { seed } from "@ngneat/falso";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import { PaginationTotalExceededError } from "./pagination-error";
@@ -30,7 +30,6 @@ describe("PaginationService", () => {
     });
     const result = PaginationService.createPaginationResponse(itemSchema);
 
-    // Verify it's a TypeBox Object schema
     expect((result as unknown as Record<string, unknown>).type).toBe("object");
     const properties = (result as unknown as Record<string, unknown>).properties as Record<string, unknown>;
     expect(properties).toBeDefined();
@@ -40,20 +39,22 @@ describe("PaginationService", () => {
     expect(properties.pageNumber).toBeDefined();
     expect(properties.totalPages).toBeDefined();
 
-    // Verify data is an array of the item schema
     const dataProperty = properties.data as Record<string, unknown>;
     expect(dataProperty.type).toBe("array");
     expect(dataProperty.items).toBe(itemSchema);
   });
 
   it("should create pagination query schema without filters", () => {
-    const result = PaginationService.createPaginationQuery(Type.Object({}), []);
+    const sortBySchema = Type.String();
+    const result = PaginationService.createPaginationQuery(Type.Object({}), sortBySchema);
 
-    // When no filters, result is a plain object schema
     const schema = result as unknown as Record<string, unknown>;
-    expect(schema.type).toBe("object");
-    const properties = schema.properties as Record<string, unknown>;
-    expect(properties).toBeDefined();
+    expect(schema.allOf).toBeDefined();
+    const allOf = schema.allOf as unknown[];
+    expect(allOf).toHaveLength(2);
+
+    const paginationSchema = allOf[1] as Record<string, Record<string, unknown>>;
+    const properties = paginationSchema.properties as Record<string, unknown>;
     expect(properties.pageSize).toBeDefined();
     expect(properties.pageNumber).toBeDefined();
     expect(properties.sortBy).toBeDefined();
@@ -65,9 +66,9 @@ describe("PaginationService", () => {
       searchString: Type.Optional(Type.String()),
       status: Type.Optional(Type.String()),
     });
-    const result = PaginationService.createPaginationQuery(filters, []);
+    const sortBySchema = Type.String();
+    const result = PaginationService.createPaginationQuery(filters, sortBySchema);
 
-    // When filters are provided, result is an Intersect schema
     const schema = result as unknown as Record<string, unknown>;
     expect(schema.allOf).toBeDefined();
     const allOf = schema.allOf as unknown[];
@@ -76,40 +77,35 @@ describe("PaginationService", () => {
   });
 
   it("should create pagination query schema with sortBy enum values", () => {
-    const sortByValues = [randWord(), randWord()];
+    const sortBySchema = Type.Union([Type.Literal("firstName"), Type.Literal("lastName")]);
     const filters = Type.Object({
       id: Type.String(),
     });
-    const result = PaginationService.createPaginationQuery(filters, sortByValues);
+    const result = PaginationService.createPaginationQuery(filters, sortBySchema);
 
     const schema = result as unknown as Record<string, unknown>;
     expect(schema.allOf).toBeDefined();
     const allOf = schema.allOf as unknown[];
     expect(allOf).toHaveLength(2);
 
-    // Check that sortBy is a union of the provided values
-    const paginationSchema = allOf[1] as Record<string, Record<string, Record<string, unknown>>>;
-    const sortBySchema = paginationSchema.properties.sortBy;
-    expect(sortBySchema.anyOf).toBeDefined();
-    const anyOf = sortBySchema.anyOf as Record<string, unknown>[];
-    expect(anyOf).toHaveLength(sortByValues.length);
-
-    // Verify each sortBy value is present as a literal
-    sortByValues.forEach((value, index) => {
-      expect(anyOf[index].const).toBe(value);
-    });
+    const paginationSchema = allOf[1] as Record<string, Record<string, unknown>>;
+    const properties = paginationSchema.properties as Record<string, unknown>;
+    const sortBy = properties.sortBy;
+    expect(sortBy).toStrictEqual(sortBySchema);
   });
 
   it("should create pagination query schema with sortBy as string when no values provided", () => {
     const filters = Type.Object({
       id: Type.String(),
     });
-    const result = PaginationService.createPaginationQuery(filters, []);
+    const sortBySchema = Type.String();
+    const result = PaginationService.createPaginationQuery(filters, sortBySchema);
 
     const schema = result as unknown as Record<string, unknown>;
     expect(schema.allOf).toBeDefined();
     const allOf = schema.allOf as unknown[];
-    const paginationSchema = allOf[1] as Record<string, Record<string, Record<string, unknown>>>;
-    expect(paginationSchema.properties.sortBy.type).toBe("string");
+    const paginationSchema = allOf[1] as Record<string, Record<string, unknown>>;
+    const properties = paginationSchema.properties as Record<string, unknown>;
+    expect(properties.sortBy).toStrictEqual(sortBySchema);
   });
 });

@@ -1,10 +1,14 @@
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import fastifyAutoload from "@fastify/autoload";
 import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import ajvKeywords from "ajv-keywords";
 import Fastify from "fastify";
 import countries from "@/features/users/countries.json";
 import type ApiError from "./common/api-error";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 async function createServer() {
   const server = Fastify({

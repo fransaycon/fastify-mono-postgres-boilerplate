@@ -248,14 +248,6 @@ describe("UserController", () => {
         isLive: randBoolean(),
         isDeleted: randBoolean(),
       };
-      const filterValues = {
-        searchString: query.searchString,
-        role: query.role,
-        fromDateUnixTimestamp: undefined,
-        toDateUnixTimestamp: undefined,
-        isLive: query.isLive,
-        isDeleted: query.isDeleted,
-      };
       const mockRequest = {
         server: { knex: mockKnex },
         query,
@@ -266,17 +258,26 @@ describe("UserController", () => {
 
       await UserController.getPaginatedUsers(mockRequest, mockReply);
 
-      expect(UserModel.getPaginatedUsers).toHaveBeenCalledWith(
-        mockKnex,
-        {
-          pageSize: query.pageSize,
-          pageNumber: query.pageNumber,
-          sortBy: query.sortBy,
-          sortOrder: query.sortOrder,
-        },
-        filterValues,
-      );
-      expect(UserModel.getPaginatedUsersTotal).toHaveBeenCalledWith(mockKnex, filterValues);
+      expect(UserModel.getPaginatedUsers).toHaveBeenCalledWith(mockKnex, {
+        pageSize: query.pageSize,
+        pageNumber: query.pageNumber,
+        sortBy: query.sortBy,
+        sortOrder: query.sortOrder,
+        searchString: query.searchString,
+        role: query.role,
+        isLive: query.isLive,
+        isDeleted: query.isDeleted,
+      });
+      expect(UserModel.getPaginatedUsersTotal).toHaveBeenCalledWith(mockKnex, {
+        pageSize: query.pageSize,
+        pageNumber: query.pageNumber,
+        sortBy: query.sortBy,
+        sortOrder: query.sortOrder,
+        searchString: query.searchString,
+        role: query.role,
+        isLive: query.isLive,
+        isDeleted: query.isDeleted,
+      });
       expect(mockReply.send).toHaveBeenCalledWith({
         data: mockUsers,
         total: mockUsers.length,

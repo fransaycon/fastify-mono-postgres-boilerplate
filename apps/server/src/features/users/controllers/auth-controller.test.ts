@@ -390,6 +390,7 @@ describe("AuthController", () => {
       const mockUser = {
         id: randUuid(),
         password: randWord(),
+        isLive: true,
       } as User;
       const mockRequest = {
         server: { knex: mockKnex },
@@ -419,6 +420,7 @@ describe("AuthController", () => {
       const mockUser = {
         id: randUuid(),
         password: randWord(),
+        isLive: true,
       };
       const mockRequest = {
         server: { knex: mockKnex },
