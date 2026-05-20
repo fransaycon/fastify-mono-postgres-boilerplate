@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
-/* eslint-disable no-console */
 const { execSync } = require("child_process")
 
 function exec(command) {
@@ -24,13 +22,11 @@ function validateBranch() {
 function validateStaging() {
   console.log("🔍 Validating against staging...\n")
 
-  // Fetch latest
   exec("git fetch origin staging")
 
   const currentCommit = exec("git rev-parse HEAD")
   const stagingCommit = exec("git rev-parse origin/staging")
 
-  // Check if staging is ancestor of current commit
   const isAncestor = exec(
     `git merge-base --is-ancestor ${stagingCommit} ${currentCommit} && echo "yes" || echo "no"`
   )
@@ -48,7 +44,6 @@ function validateNewCommits() {
   console.log("🔍 Checking for new commits...\n")
 
   try {
-    // Get the latest tag
     const latestTag = exec(
       "git describe --tags --abbrev=0 2>/dev/null || echo ''"
     )
@@ -58,7 +53,6 @@ function validateNewCommits() {
       return
     }
 
-    // Count commits since the latest tag
     const commitCount = exec(`git rev-list ${latestTag}..HEAD --count`)
 
     if (commitCount === "0") {
@@ -85,11 +79,9 @@ function release(type = "patch") {
 
   console.log(`📦 Creating ${type} release...\n`)
 
-  // Run standard-version
   const releaseArg = type === "patch" ? "" : `--release-as ${type}`
   exec(`npx standard-version ${releaseArg}`, { stdio: "inherit" })
 
-  // Push with tags
   console.log("\n⬆️  Pushing to remote...")
   exec("git push --follow-tags origin staging", { stdio: "inherit" })
 
