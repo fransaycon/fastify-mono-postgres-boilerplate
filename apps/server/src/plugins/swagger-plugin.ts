@@ -48,7 +48,29 @@ export default fp<FastifyDynamicSwaggerOptions>(async (fastify) => {
       deepLinking: false,
     },
     uiHooks: {
-      onRequest: (_request, _reply, next) => {
+      onRequest: (request, reply, next) => {
+        const authHeader = request.headers.authorization;
+
+        if (!authHeader?.startsWith("Basic ")) {
+          reply
+            .code(401)
+            .header("WWW-Authenticate", 'Basic realm="Swagger Documentation"')
+            .send("Authentication required");
+          return;
+        }
+
+        const base64Credentials = authHeader.split(" ")[1];
+        const credentials = Buffer.from(base64Credentials, "base64").toString("utf-8");
+        const [username, password] = credentials.split(":");
+
+        const validUsername = process.env.SWAGGER_USERNAME || "admin";
+        const validPassword = process.env.SWAGGER_PASSWORD || "password";
+
+        if (username !== validUsername || password !== validPassword) {
+          reply.code(401).header("WWW-Authenticate", 'Basic realm="Swagger Documentation"').send("Invalid credentials");
+          return;
+        }
+
         next();
       },
       preHandler: (_request, _reply, next) => {
